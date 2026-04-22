@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% block title %}Add Room{% endblock %}
+
+{% block content %}
+
+<div class="form-page">
+  <h2>{{ 'Edit Room' if room else 'List a New Room' }}</h2>
+
+  <form method="POST" enctype="multipart/form-data" class="room-form">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" name="title" required 
+               value="{{ room.title if room else '' }}" 
+               placeholder="Room title">
+      </div>
+
+      <div class="form-group">
+        <label>Room Type *</label>
+        <select name="room_type">
+          <option value="single" {% if room and room.room_type=='single' %}selected{% endif %}>Single</option>
+          <option value="shared" {% if room and room.room_type=='shared' %}selected{% endif %}>Shared</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Description *</label>
+      <textarea name="description" rows="4" required>{{ room.description if room else '' }}</textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Monthly Rent (₹) *</label>
+        <input type="number" name="price" required value="{{ room.price if room else '' }}">
+      </div>
+
+      <div class="form-group">
+        <label>Contact *</label>
+        <input type="text" name="contact" required value="{{ room.contact if room else '' }}">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>City *</label>
+        <input type="text" name="city" required value="{{ room.city if room else '' }}">
+      </div>
+
+      <div class="form-group">
+        <label>Area *</label>
+        <input type="text" name="area" required value="{{ room.area if room else '' }}">
+      </div>
+
+      <div class="form-group">
+        <label>Pincode *</label>
+        <input type="text" name="pincode" required value="{{ room.pincode if room else '' }}">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Full Address *</label>
+      <input type="text" name="address" required value="{{ room.address if room else '' }}">
+    </div>
+
+    <!-- 📍 MAP -->
+    <div class="form-group">
+      <label>Pin Location</label>
+
+      <div id="picker-map" style="height:300px; border-radius:10px;"></div>
+
+      <input type="hidden" name="lat" id="lat" value="{{ room.lat if room else '' }}">
+      <input type="hidden" name="lng" id="lng" value="{{ room.lng if room else '' }}">
+
+      <p id="coords-display">
+        {% if room and room.lat and room.lng %}
+          📍 {{ room.lat }}, {{ room.lng }}
+        {% else %}
+          No location pinned yet
+        {% endif %}
+      </p>
+    </div>
+
+    <!-- 📸 MULTIPLE IMAGE UPLOAD -->
+    <div class="form-group">
+      <label>Room Photos</label>
+      <input type="file" name="images" multiple>
+    </div>
+
+    <!-- 🔥 SHOW EXISTING IMAGES (EDIT MODE) -->
+    {% if room %}
+  <p>DEBUG: {{ room.images }}</p>
+{% endif %}
+
+{% if room and room.images %}
+<div class="image-preview">
+  <p>Existing Images:</p>
+  {% for img in room.images %}
+    <img src="{{ url_for('static', filename='uploads/' + img.image_path) }}" width="100">
+  {% endfor %}
+</div>
+{% endif %}
+
+    <button type="submit" class="btn-full">Publish Listing</button>
+
+  </form>
+</div>
+
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+  var lat = {{ room.lat if room and room.lat else 22.7196 }};
+  var lng = {{ room.lng if room and room.lng else 75.8577 }};
+
+  var map = L.map('picker-map').setView([lat, lng], 13);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+  }).addTo(map);
+
+  var marker;
+
+  if (lat && lng) {
+    marker = L.marker([lat, lng]).addTo(map);
+  }
+
+  map.on('click', function(e) {
+    if (marker) {
+      map.removeLayer(marker);
+    }
+
+    marker = L.marker(e.latlng).addTo(map);
+
+    document.getElementById('lat').value = e.latlng.lat.toFixed(6);
+    document.getElementById('lng').value = e.latlng.lng.toFixed(6);
+
+    document.getElementById('coords-display').innerText =
+      "📍 " + e.latlng.lat.toFixed(4) + ", " + e.latlng.lng.toFixed(4);
+  });
+</script>
+
+<style>
+.image-preview img {
+  margin: 5px;
+  border-radius: 5px;
+}
+</style>
+
+{% endblock %}

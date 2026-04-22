@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>{% block title %}RoomFindr{% endblock %}</title>
+
+  <!-- 🔴 CSS LINK YAHI ADD KARNA HAI -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+  <a href="{{ url_for('auth.index') }}" class="logo">🏠 RoomFindr</a>
+  
+  <div class="nav-links">
+    <a href="{{ url_for('rooms.search') }}">Browse Rooms</a>
+
+    {% if current_user.is_authenticated %}
+      {% if current_user.role == 'owner' %}
+        <a href="{{ url_for('rooms.dashboard') }}">My Listings</a>
+        <a href="{{ url_for('rooms.add_room') }}" class="btn-primary">+ Add Room</a>
+      {% else %}
+        <a href="{{ url_for('rooms.favorites') }}">❤ Saved</a>
+      {% endif %}
+      <a href="{{ url_for('auth.logout') }}">Logout</a>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}">Login</a>
+      <a href="{{ url_for('auth.register') }}" class="btn-primary">Sign Up</a>
+    {% endif %}
+  </div>
+</nav>
+
+  <!-- Flash messages -->
+  <div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div>{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <!-- Main Content -->
+  {% block content %}{% endblock %}
+
+  <!-- Footer -->
+  <footer>
+    © 2024 RoomFindr — Connecting Owners & Seekers
+  </footer>
+
+</body>
+</html>

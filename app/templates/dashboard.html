@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+  <div class="dashboard-header">
+    <h2>My Listings</h2>
+    <a href="{{ url_for('rooms.add_room') }}" class="btn-primary">+ Add New Room</a>
+  </div>
+
+  {% if rooms %}
+  <table class="listing-table">
+    <thead>
+      <tr>
+        <th>Room</th>
+        <th>City</th>
+        <th>Price</th>
+        <th>Type</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for room in rooms %}
+      <tr>
+        <td>{{ room.title }}</td>
+        <td>{{ room.city }}</td>
+        <td>₹{{ room.price }}</td>
+        <td>{{ room.room_type }}</td>
+        <td>
+          {{ 'Available' if room.is_available else 'Unavailable' }}
+        </td>
+        <td>
+          <a href="{{ url_for('rooms.edit_room', room_id=room.id) }}">Edit</a> |
+          <form action="{{ url_for('rooms.delete_room', room_id=room.id) }}" method="POST" style="display:inline;">
+            <button type="submit">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% else %}
+    <p>No rooms added yet</p>
+  {% endif %}
+
+</div>
+
+{% endblock %}

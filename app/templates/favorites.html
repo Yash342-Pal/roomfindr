@@ -1,0 +1,30 @@
+
+{% extends 'base.html' %}
+{% block title %}Saved Rooms — RoomFindr{% endblock %}
+{% block content %}
+
+  ❤ Saved Rooms
+  {% if rooms %}
+  
+    {% for room in rooms %}
+    
+      
+        
+          
+        
+        
+          {{ room.title }}
+           {{ room.area }}, {{ room.city }}
+          ₹{{ "%.0f"|format(room.price) }}/month
+        
+      
+    
+    {% endfor %}
+  
+  {% else %}
+    
+      No saved rooms yet. Browse rooms
+    
+  {% endif %}
+
+{% endblock %}

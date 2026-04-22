@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Search{% endblock %}
+
+{% block content %}
+
+<div class="results">
+  <h2>Available Rooms</h2>
+
+  <div class="rooms-grid">
+
+    {% for room in rooms %}
+    <div class="room-card">
+
+      <a href="/room/{{ room.id }}" class="card-link">
+
+        <!-- IMAGE -->
+        <img src="{{ url_for('static', filename='uploads/' + room.image_path) }}" class="room-img">
+
+        <!-- DETAILS -->
+        <div class="room-info">
+          <h3>{{ room.title }}</h3>
+          <p>{{ room.city }}</p>
+          <p class="price">₹{{ room.price }}</p>
+          <p class="type">{{ room.room_type }}</p>
+        </div>
+
+      </a>
+
+    </div>
+    {% endfor %}
+
+  </div>
+</div>
+
+<!-- 🔥 CSS (you can move to style.css later) -->
+<style>
+
+.results {
+    width: 90%;
+    margin: auto;
+}
+
+.rooms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.room-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+
+.room-card:hover {
+    transform: scale(1.03);
+}
+
+.card-link {
+    text-decoration: none;
+    color: black;
+    display: block;
+}
+
+.room-img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+.room-info {
+    padding: 10px;
+}
+
+.price {
+    font-weight: bold;
+    color: green;
+}
+
+.type {
+    font-size: 14px;
+    color: gray;
+}
+
+</style>
+
+{% endblock %}
